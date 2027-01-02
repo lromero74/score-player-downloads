@@ -1,6 +1,11 @@
 /* The hall: 80 chairs where the 80 dots of the icon are, with the aisle that makes a note. Three.js draws it. It is drawn only while something changes, and not at all when it is out of sight. */
 import * as T from './three.min.js';
-const AISLE = [[546,690],[546,250],[550,246],[586,246],[586,263],[592.7,265.2],[607.2,270.1],[621.5,275.4],[635.5,281.2],[649.2,287.5],[662.7,294.2],[675.9,301.3],[688.8,308.9],[701.4,316.8],[713.7,325.2],[725.6,333.9],[737.2,343.0],[748.5,352.5],[759.3,362.3],[769.8,372.5],[779.9,382.9],[789.6,393.7],[798.9,404.7],[807.8,416.1],[816.3,427.6],[824.3,439.4],[831.9,451.5],[839.1,463.7],[845.8,476.2],[852.0,488.8],[857.8,501.6],[863.2,514.5],[868.1,527.5],[872.5,540.7],[876.4,553.9],[874.6,554.7],[869.1,542.2],[863.3,529.8],[857.0,517.7],[850.3,505.9],[843.3,494.2],[835.8,482.8],[828.0,471.7],[819.8,460.8],[811.2,450.2],[802.3,440.0],[793.0,430.0],[783.4,420.4],[773.5,411.1],[763.3,402.1],[752.8,393.5],[742.1,385.2],[731.0,377.3],[719.7,369.8],[708.2,362.7],[696.4,356.0],[684.4,349.7],[672.2,343.8],[659.8,338.3],[647.3,333.2],[634.5,328.6],[621.7,324.4],[608.7,320.6],[595.6,317.3],[586,315.6],[586,690]].map(([x,y]) => [(x-506)/52, (y-706)/52]);
+const AISLE = [[546,250],[550,246],[586,246],[586,263],[592.7,265.2],[607.2,270.1],[621.5,275.4],[635.5,281.2],[649.2,287.5],[662.7,294.2],[675.9,301.3],[688.8,308.9],[701.4,316.8],[713.7,325.2],[725.6,333.9],[737.2,343.0],[748.5,352.5],[759.3,362.3],[769.8,372.5],[779.9,382.9],[789.6,393.7],[798.9,404.7],[807.8,416.1],[816.3,427.6],[824.3,439.4],[831.9,451.5],[839.1,463.7],[845.8,476.2],[852.0,488.8],[857.8,501.6],[863.2,514.5],[868.1,527.5],[872.5,540.7],[876.4,553.9],[874.6,554.7],[869.1,542.2],[863.3,529.8],[857.0,517.7],[850.3,505.9],[843.3,494.2],[835.8,482.8],[828.0,471.7],[819.8,460.8],[811.2,450.2],[802.3,440.0],[793.0,430.0],[783.4,420.4],[773.5,411.1],[763.3,402.1],[752.8,393.5],[742.1,385.2],[731.0,377.3],[719.7,369.8],[708.2,362.7],[696.4,356.0],[684.4,349.7],[672.2,343.8],[659.8,338.3],[647.3,333.2],[634.5,328.6],[621.7,324.4],[608.7,320.6],[595.6,317.3],[586,315.6],
+  // Trace the exposed ellipse from its right tangent to the inside edge of the stem.
+  ...Array.from({length: 161}, (_, i) => {
+    const a = (2*Math.PI-Math.acos(44/84))*i/160;
+    return [502+84*Math.cos(a), 694-13*Math.cos(a)+63.625*Math.sin(a)];
+  })].map(([x,y]) => [(x-506)/52, (y-706)/52]);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a+(b-a)*t, soft = t => t*t*(3-2*t);
 
 export function hall(canvas, seats, {still, over, pick}) {
@@ -16,18 +21,29 @@ export function hall(canvas, seats, {still, over, pick}) {
   const chairs = new T.InstancedMesh(chair, new T.MeshLambertMaterial(), N);
 
   /* light on the floor under each chair, and the one who sits there while the instrument sounds */
-  const dot = document.createElement('canvas'); dot.width = dot.height = 64; const c = dot.getContext('2d'), g = c.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0, '#fff'); g.addColorStop(.35, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0,0,64,64);
-  const glow = o => new T.MeshBasicMaterial({map: new T.CanvasTexture(dot), transparent: true, blending: T.AdditiveBlending, depthWrite: false, ...o});
-  const flat = new T.PlaneGeometry(1.9, 1.9).rotateX(-Math.PI/2), pools = new T.InstancedMesh(flat, glow(), N), orbs = new T.InstancedMesh(new T.SphereGeometry(.17, 20, 14), new T.MeshBasicMaterial(), N), halos = new T.InstancedMesh(new T.PlaneGeometry(1.5, 1.5), glow(), N);
+  // Evaluate light at the pixel so scaling never magnifies a gradient texture.
+  const glow = o => {
+    const material = new T.MeshBasicMaterial({transparent: true, blending: T.AdditiveBlending, depthWrite: false, ...o});
+    material.defines = {USE_UV: ''};
+    material.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+        vec2 offset = 2.0 * vUv - 1.0;
+        float r2 = dot(offset, offset);
+        float edge = max(0.0, 1.0 - r2);
+        diffuseColor.a *= edge * edge / (1.0 + 6.8 * r2);
+      `);
+    };
+    return material;
+  };
+  const flat = new T.PlaneGeometry(1.9, 1.9).rotateX(-Math.PI/2), pools = new T.InstancedMesh(flat, glow(), N), orbs = new T.InstancedMesh(new T.SphereGeometry(.17, 20, 14), new T.MeshBasicMaterial(), N), halos = new T.InstancedMesh(new T.PlaneGeometry(1.5, 1.5).translate(0,0,.172), glow(), N);
   const lines = (pts, y) => { const s = new T.Shape(pts.map(([x, z]) => new T.Vector2(x, -z))), m = new T.Mesh(new T.ShapeGeometry(s, 40).rotateX(-Math.PI/2), new T.MeshBasicMaterial({color: '#ffd45f'})); m.position.y = y; return m };
-  const head = lines(Array.from({length: 48}, (_, i) => { const a = i/48*2*Math.PI, x = Math.cos(a)*86, y = Math.sin(a)*62, t = -.33; return [(502+x*Math.cos(t)-y*Math.sin(t)-506)/52, (694+x*Math.sin(t)+y*Math.cos(t)-706)/52] }), .012);
   const spill = new T.Mesh(new T.PlaneGeometry(20, 14).rotateX(-Math.PI/2), glow({color: '#4a3f9a', opacity: .55})); spill.position.set(0, -.02, -3);
   const stage = new T.Mesh(new T.CircleGeometry(8.6, 80, 0, Math.PI).rotateX(-Math.PI/2), new T.MeshBasicMaterial({color: '#1c1f50'})); stage.position.set(0, -.03, .9);
   const lip = new T.Mesh(new T.PlaneGeometry(17.2, .55), new T.MeshBasicMaterial({color: '#0f1130'})); lip.position.set(0, -.305, .9);
   /* three lights above the stage, seen from the balcony */
   const cone = new T.ConeGeometry(3.4, 15, 48, 12, true), pos = cone.attributes.position; cone.setAttribute('color', new T.Float32BufferAttribute(Array.from({length: pos.count}, (_, i) => Array(3).fill(((pos.getY(i)+7.5)/15)**1.6)).flat(), 3));
   const beams = [[-4.6, -2.6, -.12, '#5cc5d6'], [.3, -3.2, 0, '#ffd45f'], [5.5, -2.6, .16, '#8f7bff']].map(([x, z, lean, color]) => { const b = new T.Mesh(cone, new T.MeshBasicMaterial({color, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide})); b.position.set(x*1.12, 7.4, z); b.rotation.z = lean; scene.add(b); return b });
-  scene.add(spill, stage, lip, lines(AISLE, .01), head, pools, chairs, orbs, halos);
+  scene.add(spill, stage, lip, lines(AISLE, .01), pools, chairs, orbs, halos);
   const reach = new T.Mesh(new T.PlaneGeometry(60, 60).rotateX(-Math.PI/2), new T.MeshBasicMaterial()); reach.position.y = .4; reach.updateMatrixWorld();
 
   const col = seats.map(s => new T.Color(s[2])), face = seats.map(([x, z]) => Math.atan2(-x, 1.2-z)), lit = new Float32Array(N), want = new Float32Array(N), near = new Float32Array(N);
