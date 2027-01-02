@@ -3,28 +3,28 @@
  "samples": [
   {
    "id": "new-year-new-orbit",
-   "version": 2,
-   "date": "2027-01-01",
-   "news": "A newly composed hour-long concert in 20 movements and four acts. At midnight, a single bell rings before the full orchestra enters.",
+   "version": 3,
+   "date": "2027-01-02",
+   "news": "A new hour-long concert in 22 pieces and five acts: reflection, a party, the countdown, midnight and a nod to Auld Lang Syne.",
    "title": "New Year, New Orbit",
-   "by": "A New Year’s concert in four acts · 2027",
+   "by": "A New Year’s concert in five acts · 2027",
    "copyright": "© 2027 Louis Romero d/b/a Romero Tech Solutions. All rights reserved. Applies only to qualifying original human contributions.",
-   "length": 3601.3,
-   "file": "new-year-new-orbit-v2.score",
-   "size": 1432609,
-   "sha256": "6e44d8671bd79d6e68daf3c1d0a4dab308211283fb200a6955381e9ff9560f54",
+   "length": 3604.7,
+   "file": "new-year-new-orbit-v3.score",
+   "size": 2206401,
+   "sha256": "943d227b8be6caa112ad1c3cd585072bcc970f5d4bcf4720c817e0c8a9b0f343",
    "program": {
     "pictures": [
      {
       "caption": "Midnight above the concert hall",
-      "file": "new-year-new-orbit-v2-1.jpg",
+      "file": "new-year-new-orbit-v3-1.jpg",
       "size": 703580,
       "sha256": "031100d375e9307ca7b209cb12b29262bbe6104e6fd2b6ea6d88085fc4544521"
      }
     ],
     "credits": [
      [
-      "Concert direction and midnight entrance selection",
+      "Concert direction and arc",
       "Louis Romero"
      ],
      [
@@ -32,18 +32,31 @@
       "ChatGPT"
      ],
      [
+      "Auld Lang Syne, in Act V",
+      "Traditional Scottish tune · public domain"
+     ],
+     [
       "Cover illustration",
       "OpenAI image generation"
      ]
     ],
     "text": [
-     "One window stays lit. From somewhere inside comes a little question, two quick notes and a leap. By the time the street fills up, strangers are answering each other across the square.",
-     "In Borrowed Seconds the dancers keep stealing time from each other. Listen for the moment the floor gets away from them.",
-     "An empty place at the table. Children drawing clouds with their breath. At midnight a single bell rings. The orchestra has been waiting all evening to finish the sentence.",
-     "On the way home, a cello remembers the dance. As morning comes through the east windows, there is one last question for the clarinet."
+     "The evening begins quietly. A cello climbs a fourth and falls a step, and the orchestra has something to think about.",
+     "Then the street fills up for a party, with dances that count in sevens and fives.",
+     "Ten strokes count down the old year. One bell, a breath, and it is here.",
+     "A waltz, rockets over the water and an answer from the towers carry the night on.",
+     "The tram takes us home. To finish, a nod to Auld Lang Syne, the old Scottish tune: the clarinet begins it and the strings lead the refrain."
     ]
    },
    "older": [
+    {
+     "version": 2,
+     "date": "2027-01-01",
+     "news": "A newly composed hour-long concert in 20 movements and four acts. At midnight, a single bell rings before the full orchestra enters.",
+     "file": "new-year-new-orbit-v2.score",
+     "size": 1432609,
+     "sha256": "6e44d8671bd79d6e68daf3c1d0a4dab308211283fb200a6955381e9ff9560f54"
+    },
     {
      "version": 1,
      "date": "2027-01-01",
